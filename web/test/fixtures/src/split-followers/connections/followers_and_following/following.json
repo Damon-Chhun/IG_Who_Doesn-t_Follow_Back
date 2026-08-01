@@ -1,0 +1,54 @@
+{
+  "relationships_following": [
+    {
+      "title": "alpha_one",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/alpha_one",
+          "timestamp": 1735689600
+        }
+      ]
+    },
+    {
+      "title": "beta_two",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/beta_two",
+          "timestamp": 1735690213
+        }
+      ]
+    },
+    {
+      "title": "gamma_three",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/gamma_three",
+          "timestamp": 1735690826
+        }
+      ]
+    },
+    {
+      "title": "delta_four",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/delta_four",
+          "timestamp": 1735691439
+        }
+      ]
+    },
+    {
+      "title": "epsilon_five",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/epsilon_five",
+          "timestamp": 1735692052
+        }
+      ]
+    }
+  ]
+}
