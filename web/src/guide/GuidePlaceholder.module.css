@@ -1,0 +1,11 @@
+.wireframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--ink-3);
+}
+
+.wireframe text {
+  font-family: var(--font-sans);
+  fill: var(--ink);
+}
