@@ -28,7 +28,12 @@ export interface Failure {
   showGuideLink: boolean;
 }
 
-const LIMIT_BYTES = 500_000_000;
+/**
+ * A product decision sized from measured data, not a platform limit (§5.4).
+ * The single source of truth for the guard — `analyze.ts`'s size check reads
+ * this rather than carrying its own copy of the number.
+ */
+export const EXPORT_SIZE_LIMIT_BYTES = 500_000_000;
 
 /**
  * Decimal (1000-based), so the constant above reads as the "500 MB" the copy
@@ -55,7 +60,7 @@ export function exportTooLarge(byteSize: number): Failure {
     title: "That file is too big to be a connections export",
     body: "This app reads the small Followers and following export — normally well under a megabyte. A file this size is a full export with your photos and videos in it, which the browser can’t open here.",
     fix: "Request a new export with only Followers and following ticked under Connections. It’s usually ready in minutes.",
-    detail: `Selected file: ${formatBytes(byteSize)} · limit: ${formatBytes(LIMIT_BYTES)}`,
+    detail: `Selected file: ${formatBytes(byteSize)} · limit: ${formatBytes(EXPORT_SIZE_LIMIT_BYTES)}`,
     showGuideLink: true,
   };
 }

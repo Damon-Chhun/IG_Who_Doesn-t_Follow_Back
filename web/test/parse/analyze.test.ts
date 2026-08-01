@@ -319,6 +319,16 @@ describe("§6 error taxonomy — the eight failure codes", () => {
     expect(failure.body).toContain("3 of 415");
   });
 
+  it("category-neighbors-only → CATEGORY_MISSING, not a crash on an empty following list", async () => {
+    // The category directory is present (so rule 4's literal "no path starts
+    // with connections/followers_and_following/" doesn't fire) but neither
+    // followers nor following matched — only a §3.3 neighbour file is there.
+    // No real Instagram export produces this shape, but a hand-crafted zip
+    // could, and it must still refuse rather than read `followingNames[0]`
+    // as `undefined`.
+    await expectCode(["category-neighbors-only"], "CATEGORY_MISSING");
+  });
+
   it("not-a-zip → NOT_A_ZIP", async () => {
     const notAZip = new File(["not a zip"], "notes.txt", {
       type: "text/plain",

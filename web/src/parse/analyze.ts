@@ -30,6 +30,7 @@ import {
   followersListMissing,
   fileUnreadable,
   rowsUnreadable,
+  EXPORT_SIZE_LIMIT_BYTES,
   type Failure,
 } from "./failures";
 
@@ -38,9 +39,6 @@ export type { Failure, FailureCode } from "./failures";
 
 export type ParseOutcome =
   { ok: true; result: Analysis } | { ok: false; failure: Failure };
-
-/** A product decision sized from measured data, not a platform limit (§5.4). */
-const SIZE_LIMIT_BYTES = 500_000_000;
 
 export interface MatchedEntries {
   /** Only the entries matching §4.2, inflated. */
@@ -85,13 +83,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-type Extracted =
-  { ok: true; value: unknown[] } | { ok: false; failure: Failure };
-
-type Decoded = { ok: true; value: unknown } | { ok: false; failure: Failure };
+type Result<T> = { ok: true; value: T } | { ok: false; failure: Failure };
+type Extracted = Result<unknown[]>;
 
 /** §4.1 step 6: decode + parse. Any throw becomes `FILE_UNREADABLE`. */
-function decodeJson(name: string, bytes: Uint8Array): Decoded {
+function decodeJson(name: string, bytes: Uint8Array): Result<unknown> {
   try {
     return { ok: true, value: JSON.parse(utf8.decode(bytes)) };
   } catch (cause) {
@@ -144,6 +140,17 @@ function followingRows(name: string, parsed: unknown): Extracted {
   };
 }
 
+/** §4.1 steps 6-7 combined: decode, then apply the file's row-shape rule. */
+function decodeAndExtract(
+  name: string,
+  bytes: Uint8Array,
+  extract: (name: string, parsed: unknown) => Extracted,
+): Extracted {
+  const decoded = decodeJson(name, bytes);
+  if (!decoded.ok) return decoded;
+  return extract(name, decoded.value);
+}
+
 /**
  * A best-effort row count for the `(N entries)` clause in the §6.1
  * `*_LIST_MISSING` detail lines — `null` when the present file can't be
@@ -154,9 +161,7 @@ function countRowsSafely(
   bytes: Uint8Array,
   extract: (name: string, parsed: unknown) => Extracted,
 ): number | null {
-  const decoded = decodeJson(name, bytes);
-  if (!decoded.ok) return null;
-  const rows = extract(name, decoded.value);
+  const rows = decodeAndExtract(name, bytes, extract);
   return rows.ok ? rows.value.length : null;
 }
 
@@ -171,7 +176,7 @@ function checkRows(
 
 export async function analyzeExport(file: File): Promise<ParseOutcome> {
   // 1. Size guard, checked before any bytes are read.
-  if (file.size > SIZE_LIMIT_BYTES) {
+  if (file.size > EXPORT_SIZE_LIMIT_BYTES) {
     return { ok: false, failure: exportTooLarge(file.size) };
   }
 
@@ -256,6 +261,17 @@ export async function analyzeExport(file: File): Promise<ParseOutcome> {
     return { ok: false, failure: followersListMissing(followingCount) };
   }
 
+  // Neither list matched, yet the category directory is present — e.g. only
+  // the §3.3 neighbour files are there. Rules 3/4 above don't catch this
+  // because a path *does* start with the category prefix, and rules 5/6 both
+  // require at least one match. A real Instagram export never produces this
+  // shape (the category ships all its files or none), but a hand-crafted or
+  // corrupted zip could, and falling through would read `followingNames[0]`
+  // as `undefined`.
+  if (followingNames.length === 0) {
+    return { ok: false, failure: categoryMissing() };
+  }
+
   if (followingNames.length > 1) {
     return {
       ok: false,
@@ -269,9 +285,7 @@ export async function analyzeExport(file: File): Promise<ParseOutcome> {
   // 6-7. Decode + parse, extract handles.
   const followers: HandleIndex = new Map();
   for (const name of followersNames) {
-    const decoded = decodeJson(name, matched[name]!);
-    if (!decoded.ok) return { ok: false, failure: decoded.failure };
-    const rows = followerRows(name, decoded.value);
+    const rows = decodeAndExtract(name, matched[name]!, followerRows);
     if (!rows.ok) return { ok: false, failure: rows.failure };
     const { unreadable } = indexRows(rows.value, followers);
     const failure = checkRows(name, unreadable, rows.value.length);
@@ -279,12 +293,10 @@ export async function analyzeExport(file: File): Promise<ParseOutcome> {
   }
 
   const followingName = followingNames[0]!;
-  const decodedFollowing = decodeJson(followingName, matched[followingName]!);
-  if (!decodedFollowing.ok)
-    return { ok: false, failure: decodedFollowing.failure };
-  const followingRowsResult = followingRows(
+  const followingRowsResult = decodeAndExtract(
     followingName,
-    decodedFollowing.value,
+    matched[followingName]!,
+    followingRows,
   );
   if (!followingRowsResult.ok) {
     return { ok: false, failure: followingRowsResult.failure };
