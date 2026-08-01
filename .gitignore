@@ -1,0 +1,10 @@
+# Instagram data exports — personal data, never commit
+instagram-*.zip
+instagram-*/
+*-export.zip
+
+# Working docs — specs, agent conventions, ADRs
+docs/
+
+# Agent instructions — local only
+CLAUDE.md
