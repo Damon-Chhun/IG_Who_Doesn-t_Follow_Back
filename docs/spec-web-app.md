@@ -836,6 +836,13 @@ Requirements the app must satisfy: `base: './'`, all asset paths relative, no
 server-side rewrites, no environment variables, no runtime configuration. Build
 output is fully static.
 
+Pages must be turned on once, out of band — the workflow's `GITHUB_TOKEN` has
+`pages: write` for deployments but not the admin rights to create the site, so
+`configure-pages`' `enablement: true` fails there. Either Settings → Pages →
+Source: GitHub Actions, or `gh api --method POST repos/<owner>/<repo>/pages -f
+build_type=workflow`. The repo must also be public, or on a plan that covers
+Pages for private repos.
+
 **No runtime network requests of any kind.** No fonts, no CDN, no analytics, no
 error reporting. A CI check (`web/scripts/no-network-guard.mjs`, added in
 [#9](https://github.com/Damon-Chhun/IG_Who_Doesn-t_Follow_Back/issues/9)) fails
