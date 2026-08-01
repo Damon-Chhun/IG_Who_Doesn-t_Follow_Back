@@ -1,0 +1,23 @@
+/* §7.4 — the light/dark background/foreground pairs, exact. A unit test
+   reads these values back off this file and asserts 4.5:1 across all 360
+   hues in both themes, so a formula change here is a change to that test. */
+.tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-weight: 640;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  background: hsl(var(--h) 72% 90%);
+  color: hsl(var(--h) 60% 28%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tile {
+    background: hsl(var(--h) 38% 24%);
+    color: hsl(var(--h) 70% 76%);
+  }
+}
