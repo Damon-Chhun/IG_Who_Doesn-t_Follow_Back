@@ -1,0 +1,14 @@
+{
+  "contacts_contact_info": [
+    {
+      "title": "A Contact",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "value": "not-a-username",
+          "timestamp": 1735692052
+        }
+      ]
+    }
+  ]
+}

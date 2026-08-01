@@ -1,0 +1,81 @@
+{
+  "relationships_following": [
+    {
+      "title": "rule_one_title",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/not_this_one",
+          "value": "not_this_one_either",
+          "timestamp": 1735689600
+        }
+      ]
+    },
+    {
+      "title": "",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/not_this_one",
+          "value": "rule_two_value",
+          "timestamp": 1735690213
+        }
+      ]
+    },
+    {
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/rule_three_href/?hl=en",
+          "timestamp": 1735690826
+        }
+      ]
+    },
+    {
+      "title": "   ",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/rule_three_trimmed/",
+          "value": "  ",
+          "timestamp": 1735691439
+        }
+      ]
+    },
+    {
+      "title": "malformed_href_row",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "javascript:alert(1)",
+          "timestamp": 1735692052
+        }
+      ]
+    },
+    {
+      "title": "",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/not_this_one",
+          "value": "",
+          "timestamp": 1735692665
+        },
+        {
+          "href": "https://www.instagram.com/not_this_one",
+          "value": "second_entry_value",
+          "timestamp": 1735692665
+        }
+      ]
+    },
+    {
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/caf%C3%A9_owner",
+          "timestamp": 1735693278
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "relationships_following": [
+    {
+      "title": "UserName",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/UserName",
+          "timestamp": 1735689600
+        }
+      ]
+    },
+    {
+      "title": "username",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/username",
+          "timestamp": 1735690213
+        }
+      ]
+    },
+    {
+      "title": "@at_prefixed",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/at_prefixed",
+          "timestamp": 1735690826
+        }
+      ]
+    },
+    {
+      "title": "café_owner",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/cafe_owner",
+          "timestamp": 1735691439
+        }
+      ]
+    },
+    {
+      "title": "cafe\u0301_owner",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/cafe_owner",
+          "timestamp": 1735692052
+        }
+      ]
+    },
+    {
+      "title": "🌙_moon_child",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/moon_child",
+          "timestamp": 1735692665
+        }
+      ]
+    },
+    {
+      "title": "ISTANBUL_CAT",
+      "media_list_data": [],
+      "string_list_data": [
+        {
+          "href": "https://www.instagram.com/ISTANBUL_CAT",
+          "timestamp": 1735693278
+        }
+      ]
+    }
+  ]
+}
