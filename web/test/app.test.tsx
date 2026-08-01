@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -75,5 +75,49 @@ describe("App — tracer bullet (#11)", () => {
     expect(
       screen.getByLabelText(/choose your export \.zip/i),
     ).toBeInTheDocument();
+  });
+});
+
+/**
+ * The guide is a view flag plus a `#how-to-export` hash listener (§9.1, #12)
+ * — these tests exercise that wiring at the `App` level rather than the
+ * `Guide`/`GuidePanel` components in isolation.
+ */
+describe("App — export guide (§8, #12)", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", window.location.pathname);
+  });
+
+  it("opens the full guide from the idle panel's 'See full instructions' link", async () => {
+    render(<App />);
+    fireEvent.click(
+      screen.getByRole("link", { name: /see full instructions/i }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /how to get the right export/i }),
+      ).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe("#how-to-export");
+  });
+
+  it("opens straight into the guide when the page loads with #how-to-export", () => {
+    window.history.replaceState(null, "", "#how-to-export");
+    render(<App />);
+    expect(
+      screen.getByRole("heading", { name: /how to get the right export/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("returns to idle and clears the hash via 'Back'", async () => {
+    window.history.replaceState(null, "", "#how-to-export");
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /back/i }));
+
+    expect(
+      screen.getByLabelText(/choose your export \.zip/i),
+    ).toBeInTheDocument();
+    expect(window.location.hash).toBe("");
   });
 });

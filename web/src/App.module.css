@@ -1,3 +1,17 @@
+/* Two-up on ≥860px, stacked below (§7.2) — the drop card and the guide panel. */
+.idleLayout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  .idleLayout {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .dropOverlay {
   position: fixed;
   inset: 0;

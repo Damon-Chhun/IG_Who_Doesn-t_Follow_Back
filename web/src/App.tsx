@@ -4,6 +4,8 @@ import { Idle } from "./ui/Idle";
 import { Working } from "./ui/Working";
 import { Results } from "./ui/Results";
 import { Refusal } from "./ui/Refusal";
+import { GuidePanel } from "./guide/GuidePanel";
+import { Guide } from "./guide/Guide";
 import { analyzeExport, type Analysis } from "./parse/analyze";
 import styles from "./App.module.css";
 
@@ -14,6 +16,7 @@ type AppState =
   | { status: "refusal"; message: string };
 
 const IDLE: AppState = { status: "idle" };
+const GUIDE_HASH = "#how-to-export";
 
 /**
  * The tracer bullet (#11): the four mutually exclusive states of §7.2, wired
@@ -40,6 +43,29 @@ export function App() {
   }, []);
 
   const reset = useCallback(() => setState(IDLE), []);
+
+  // Guide is a view flag plus a hash listener (§9.1) — no router. A direct
+  // link to `#how-to-export` must open straight into the guide, and closing
+  // it clears the hash without leaving a `hashchange` for that close to loop
+  // back through, hence `replaceState` rather than `location.hash = ""`.
+  const [showGuide, setShowGuide] = useState(
+    () => window.location.hash === GUIDE_HASH,
+  );
+  useEffect(() => {
+    function onHashChange() {
+      setShowGuide(window.location.hash === GUIDE_HASH);
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+  const closeGuide = useCallback(() => {
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search,
+    );
+    setShowGuide(false);
+  }, []);
 
   // Drag-and-drop is active over the whole document (§7.2), not just the
   // drop card, so a file dropped anywhere on the page is picked up.
@@ -87,18 +113,29 @@ export function App() {
 
   return (
     <AppShell>
-      {dragging && state.status === "idle" && (
+      {dragging && state.status === "idle" && !showGuide && (
         <div className={styles.dropOverlay} aria-hidden="true">
           Drop your export .zip
         </div>
       )}
-      {state.status === "idle" && <Idle onFileSelected={handleFile} />}
-      {state.status === "working" && <Working />}
-      {state.status === "results" && (
-        <Results analysis={state.analysis} onReset={reset} />
-      )}
-      {state.status === "refusal" && (
-        <Refusal message={state.message} onReset={reset} />
+      {showGuide ? (
+        <Guide onClose={closeGuide} />
+      ) : (
+        <>
+          {state.status === "idle" && (
+            <div className={styles.idleLayout}>
+              <Idle onFileSelected={handleFile} />
+              <GuidePanel />
+            </div>
+          )}
+          {state.status === "working" && <Working />}
+          {state.status === "results" && (
+            <Results analysis={state.analysis} onReset={reset} />
+          )}
+          {state.status === "refusal" && (
+            <Refusal message={state.message} onReset={reset} />
+          )}
+        </>
       )}
     </AppShell>
   );
