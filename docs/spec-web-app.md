@@ -804,6 +804,8 @@ Runtime dependencies at ship: `react`, `react-dom`, `fflate`. Nothing else.
 web/
   index.html
   vite.config.ts
+  scripts/                 # build-time checks, run by Node, never bundled
+    no-network-guard.mjs   # the §9.4 CI guard
   public/guide/            # screenshots + placeholder SVGs
   src/
     parse/                 # zip, schema, handles, sets — no React
@@ -835,9 +837,23 @@ server-side rewrites, no environment variables, no runtime configuration. Build
 output is fully static.
 
 **No runtime network requests of any kind.** No fonts, no CDN, no analytics, no
-error reporting. A ticket should add a CI check that the built bundle contains no
-absolute `http(s)://` URLs outside of profile links and the guide’s
-`accountscenter.instagram.com` reference.
+error reporting. A CI check (`web/scripts/no-network-guard.mjs`, added in
+[#9](https://github.com/Damon-Chhun/IG_Who_Doesn-t_Follow_Back/issues/9)) fails
+the build if the bundle contains an absolute or protocol-relative URL outside
+this allowlist:
+
+| Prefix | Why it is not a request |
+|---|---|
+| `https://www.instagram.com/` | Profile links the results list constructs (§7.4). `href`s the user clicks; the app never fetches them. |
+| `https://accountscenter.instagram.com/` | The one link in the export guide (§8). |
+| `http://www.w3.org/` | XML and SVG namespace identifiers. Names, not addresses — no user agent requests them. |
+| `https://reactjs.org/docs/error-decoder.html` | React 18’s `formatProdErrorMessage` concatenates this into the text of an error it throws. A string in an exception, and it ships with the pinned React version. |
+
+Each entry is a prefix running past its host into the path, so a lookalike host
+cannot ride in on one. Adding an entry means adding its reason here and in the
+guard. The guard is plain ESM with JSDoc types rather than TypeScript (§9.1), to
+avoid pulling in `@types/node` for one build script; its behaviour is pinned by
+`web/test/no-network-guard.test.ts` instead.
 
 ---
 

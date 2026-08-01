@@ -5,8 +5,7 @@
 Lists the Instagram accounts you follow that don't follow you back.
 
 The browser app is deployed from `main` to
-<https://damon-chhun.github.io/IG_Who_Doesn-t_Follow_Back/>. It is still a
-scaffold — the file picker and the parser land in later slices.
+<https://damon-chhun.github.io/IG_Who_Doesn-t_Follow_Back/>.
 
 Works off Instagram's official data export, so there's no login, no scraping, no
 credentials stored, and nothing that puts your account at risk. No dependencies

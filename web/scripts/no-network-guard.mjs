@@ -13,6 +13,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 
 /**
  * @typedef {{ path: string, text: string }} BundleFile
@@ -40,19 +41,40 @@ export const ALLOWED_URL_PREFIXES = [
   "https://www.instagram.com/",
   "https://accountscenter.instagram.com/",
   "http://www.w3.org/",
-  "https://www.w3.org/",
   "https://reactjs.org/docs/error-decoder.html",
 ];
 
 /** Text formats a network request can hide in. Binaries cannot be grepped. */
-const SCANNED_EXTENSIONS = [".html", ".js", ".mjs", ".css", ".svg", ".json"];
+const SCANNED_EXTENSIONS = [
+  ".html",
+  ".js",
+  ".mjs",
+  ".css",
+  ".svg",
+  ".json",
+  ".webmanifest",
+  ".xml",
+];
+
+/** The delimiters that end a URL in HTML, CSS, JS or JSON. */
+const URL_END = `[^\\s"'\`\\\\<>()\\[\\]{},;]`;
 
 /**
- * Absolute URLs, stopped at the delimiters that end one in HTML, CSS, JS or
- * JSON. Over-splitting is harmless: a truncated URL keeps its prefix, which is
- * all the allowlist looks at.
+ * Absolute URLs. Over-splitting at a delimiter is harmless: a truncated URL
+ * keeps its prefix, which is all the allowlist looks at.
  */
-const ABSOLUTE_URL = /https?:\/\/[^\s"'`\\<>()[\]{},;]+/gi;
+const ABSOLUTE_URL = new RegExp(`https?://${URL_END}+`, "gi");
+
+/**
+ * Protocol-relative URLs — `//host.tld/…`, which fetch over the page's own
+ * scheme and so are requests just the same. Anchored to a preceding quote,
+ * paren or `=` and to a dotted host, so `// a comment` and a bare `/path`
+ * don't match.
+ */
+const PROTOCOL_RELATIVE_URL = new RegExp(
+  `(?<=["'(=])//[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:/${URL_END}*)?`,
+  "gi",
+);
 
 /**
  * @param {string} path
@@ -72,14 +94,16 @@ export function findDisallowedUrls(files) {
 
   for (const file of files) {
     const seen = new Set();
-    for (const match of file.text.matchAll(ABSOLUTE_URL)) {
-      const url = match[0];
-      if (seen.has(url)) continue;
-      seen.add(url);
-      if (ALLOWED_URL_PREFIXES.some((prefix) => url.startsWith(prefix))) {
-        continue;
+    for (const pattern of [ABSOLUTE_URL, PROTOCOL_RELATIVE_URL]) {
+      for (const match of file.text.matchAll(pattern)) {
+        const url = match[0];
+        if (seen.has(url)) continue;
+        seen.add(url);
+        if (ALLOWED_URL_PREFIXES.some((prefix) => url.startsWith(prefix))) {
+          continue;
+        }
+        violations.push({ path: file.path, url });
       }
-      violations.push({ path: file.path, url });
     }
   }
 
@@ -153,6 +177,18 @@ export async function checkBundle(dir) {
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  process.exitCode = await checkBundle(process.argv[2] ?? "dist");
+// `pathToFileURL`, not string concatenation: a repo path holding a space or a
+// non-ASCII character percent-encodes, the comparison silently goes false, and
+// the guard exits 0 having checked nothing — the failure it exists to prevent.
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const dir = process.argv[2];
+  if (!dir) {
+    console.error("usage: node scripts/no-network-guard.mjs <build-dir>");
+    process.exitCode = 1;
+  } else {
+    process.exitCode = await checkBundle(dir);
+  }
 }

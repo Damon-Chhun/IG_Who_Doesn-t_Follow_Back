@@ -85,6 +85,37 @@ describe("findDisallowedUrls", () => {
     ).toEqual([]);
   });
 
+  // A protocol-relative URL is a request too — it just inherits the page's
+  // scheme. Matching only `http(s)://` would wave it straight through.
+  it("flags a protocol-relative script src", () => {
+    const found = findDisallowedUrls([
+      { path: "index.html", text: '<script src="//cdn.example.com/lib.js">' },
+    ]);
+    expect(found).toEqual([
+      { path: "index.html", url: "//cdn.example.com/lib.js" },
+    ]);
+  });
+
+  it("flags a protocol-relative URL in CSS and in a JS string", () => {
+    const found = findDisallowedUrls([
+      { path: "a.css", text: "@import url(//fonts.example.com/i.css);" },
+      { path: "b.js", text: 'import("//cdn.example.com/chunk.js")' },
+    ]);
+    expect(found.map((v) => v.path)).toEqual(["a.css", "b.js"]);
+  });
+
+  it("does not mistake a comment or a bare path for a protocol-relative URL", () => {
+    expect(
+      findDisallowedUrls([
+        {
+          path: "a.js",
+          text: '// a comment about foo.bar\nconst p="/assets/"',
+        },
+        { path: "b.js", text: 'const empty="//"' },
+      ]),
+    ).toEqual([]);
+  });
+
   it("does not let a lookalike host ride in on an allowed prefix", () => {
     const found = findDisallowedUrls([
       {
@@ -127,6 +158,8 @@ describe("isScannableFile", () => {
       "assets/index-a1b2.css",
       "guide/step-one.svg",
       "manifest.json",
+      "site.webmanifest",
+      "sitemap.xml",
     ]) {
       expect(isScannableFile(path)).toBe(true);
     }
