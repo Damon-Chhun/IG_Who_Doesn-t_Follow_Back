@@ -1,0 +1,73 @@
+name: CI
+
+# Pull requests run the checks. Merges to main run them and then publish, so
+# what ships is always what passed (§9.4).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# No environment variables and no runtime configuration: the build is fully
+# static and takes nothing from its surroundings.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  checks:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run typecheck
+
+      - run: npm run format:check
+
+      - run: npm test
+
+      - run: npm run build
+
+      # The app's promise is that the export never leaves the tab. This fails
+      # the build if a stray import puts an absolute URL in the bundle.
+      - name: No-network guard
+        run: npm run check:no-network
+
+      - name: Upload the built site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

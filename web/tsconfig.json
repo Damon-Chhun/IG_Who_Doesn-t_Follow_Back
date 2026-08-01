@@ -16,6 +16,12 @@
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
 
+    // The build scripts are plain ESM with JSDoc types, so `tsc` can follow the
+    // test's import of the no-network guard. Their own bodies are covered by
+    // tests rather than by `checkJs`, which would need `@types/node`.
+    "allowJs": true,
+    "checkJs": false,
+
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,

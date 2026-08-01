@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",
+    "check:no-network": "node scripts/no-network-guard.mjs dist",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

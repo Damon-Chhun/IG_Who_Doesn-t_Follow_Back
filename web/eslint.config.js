@@ -8,6 +8,15 @@ import prettier from "eslint-config-prettier";
 export default tseslint.config(
   { ignores: ["dist", "coverage"] },
   {
+    // Build scripts: plain ESM, run by Node, never bundled.
+    files: ["scripts/**/*.mjs"],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: globals.node,
+    },
+  },
+  {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
