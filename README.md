@@ -1,6 +1,11 @@
 # IG_Who_Doesn-t_Follow_Back
 
+[![CI](https://github.com/Damon-Chhun/IG_Who_Doesn-t_Follow_Back/actions/workflows/ci.yml/badge.svg)](https://github.com/Damon-Chhun/IG_Who_Doesn-t_Follow_Back/actions/workflows/ci.yml)
+
 Lists the Instagram accounts you follow that don't follow you back.
+
+The browser app is deployed from `main` to
+<https://damon-chhun.github.io/IG_Who_Doesn-t_Follow_Back/>.
 
 Works off Instagram's official data export, so there's no login, no scraping, no
 credentials stored, and nothing that puts your account at risk. No dependencies
