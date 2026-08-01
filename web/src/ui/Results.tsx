@@ -1,4 +1,5 @@
 import type { Analysis } from "../parse/analyze";
+import { Avatar } from "./Avatar";
 import styles from "./Results.module.css";
 
 interface ResultsProps {
@@ -51,11 +52,21 @@ export function Results({ analysis, onReset }: ResultsProps) {
         {nonFollowers.map((account) => (
           <li key={account.handle} className={styles.card}>
             <a
+              className={styles.link}
               href={account.href ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
             >
-              {account.display}
+              <Avatar handle={account.handle} display={account.display} />
+              <span className={styles.who}>
+                <span className={styles.username}>{account.display}</span>
+                <span className={styles.profile} aria-hidden="true">
+                  instagram.com/{account.display}
+                </span>
+              </span>
+              <span className={styles.arrow} aria-hidden="true">
+                ↗
+              </span>
             </a>
           </li>
         ))}
