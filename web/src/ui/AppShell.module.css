@@ -1,0 +1,22 @@
+.wrap {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.title {
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 640;
+  margin: 0 0 6px;
+}
+
+.sub {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.main {
+  margin-top: 32px;
+}

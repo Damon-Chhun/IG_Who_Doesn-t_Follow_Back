@@ -1,0 +1,76 @@
+/*
+ * Design tokens — spec §7.1. Both themes ship; there is no theme toggle in v1,
+ * the OS decides. Anything that needs a colour reads it from here.
+ */
+
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --line: #e7e5e0;
+  --ink: #171614;
+  --ink-2: #6d6a63;
+  --ink-3: #9b978e;
+  --accent: #2f5d50;
+  --accent-soft: #e8f0ed;
+  --danger: #8a3324;
+  --danger-soft: #fbeae6;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --content-max: 1180px;
+
+  --font-sans:
+    ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow:
+    0 1px 2px rgba(23, 22, 20, 0.05), 0 6px 20px -12px rgba(23, 22, 20, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131311;
+    --surface: #1c1c19;
+    --line: #302f2b;
+    --ink: #f2f0ec;
+    --ink-2: #a5a29a;
+    --ink-3: #75726b;
+    --accent: #7fc5ae;
+    --accent-soft: #1f2f2a;
+    --danger: #e8907c;
+    --danger-soft: #2e1e1a;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px -12px rgba(0, 0, 0, 0.8);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* §7.6 — never remove a focus ring without putting one back. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

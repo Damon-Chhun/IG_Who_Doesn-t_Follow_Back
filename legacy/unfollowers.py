@@ -1,4 +1,25 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# RETIRED — kept as prior art, not repaired, not used.
+#
+# What it does: reads an Instagram data export (zip or unzipped folder) and
+# prints the accounts you follow that don't follow you back.
+#
+# Why it is here and not at the repo root: it under-reports, silently. It
+# extracts usernames only from `string_list_data[].value`, but `following.json`
+# carries the username in `title` and its `string_list_data` entries have no
+# `value` key at all — measured 0 of 415 on a real export. So it parses zero
+# following entries and prints `0 of 0 don't follow you back (15 followers,
+# 0 following)` on a complete, valid export, with no error. That is the
+# "confidently wrong" failure the web app exists to prevent.
+#
+# See docs/spec-web-app.md §3.4 for the analysis, and issue #4 for the schema
+# verification it rests on:
+# https://github.com/Damon-Chhun/IG_Who_Doesn-t_Follow_Back/issues/4
+#
+# The code below is unchanged from the last working-as-written version. Don't
+# fix it here — the browser app in web/ is the supported tool.
+# ---------------------------------------------------------------------------
 """List the Instagram accounts you follow that don't follow you back.
 
 Reads an official Instagram "Download Your Information" export. No login,

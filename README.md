@@ -55,15 +55,15 @@ Photos, Dropbox, Koofr, Backblaze) have no concept of a follower list.
 
 ## 2. Run it
 
-> **Known bug, 2026-07-31.** `unfollowers.py` under-reports against the current
-> export format. It reads usernames only from `string_list_data[].value`, but
-> `following.json` now carries them in `title` — so it parses zero following
-> entries and prints `0 of 0` on a complete, valid export. A browser app that
-> handles both shapes is in the works; the script is kept as prior art until it
-> lands.
+> **Retired, 2026-07-31.** The script now lives at `legacy/unfollowers.py` and is
+> kept as prior art, not repaired. It under-reports against the current export
+> format: it reads usernames only from `string_list_data[].value`, but
+> `following.json` carries them in `title` — so it parses zero following entries
+> and prints `0 of 0` on a complete, valid export. The replacement is a browser
+> app in `web/`, built to the spec in `docs/spec-web-app.md`.
 
 ```bash
-python3 unfollowers.py instagram-export.zip
+python3 legacy/unfollowers.py instagram-export.zip
 ```
 
 Point it at the ZIP or an unzipped folder — either works. It finds the
@@ -81,7 +81,7 @@ Usernames go to stdout, one per line; the summary goes to stderr. So you can
 pipe the list without the summary getting in the way:
 
 ```bash
-python3 unfollowers.py export.zip > not-following-back.txt
+python3 legacy/unfollowers.py export.zip > not-following-back.txt
 ```
 
 ### Options

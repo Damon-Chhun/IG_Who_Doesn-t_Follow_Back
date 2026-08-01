@@ -5,3 +5,8 @@ instagram-*/
 
 # Session handoffs — local working state, not for publication
 docs/handoffs/
+
+# web
+web/node_modules
+web/dist
+web/coverage
