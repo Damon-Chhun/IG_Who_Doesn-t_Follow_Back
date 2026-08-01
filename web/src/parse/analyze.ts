@@ -1,22 +1,46 @@
 /**
  * `analyzeExport` — the seam the whole app sits on (§4).
  *
- * A connections-only export zip in, the §4.5 `Analysis` out. Framework-free:
- * nothing here imports React, and nothing above here needs to know that the
- * input was a zip.
+ * A connections-only export zip in, either the §4.5 `Analysis` or a
+ * classified §6 `Failure` out. Framework-free: nothing here imports React,
+ * and nothing above here needs to know that the input was a zip.
  *
- * **Scope note.** This slice implements the happy paths. Bad input throws, with
- * a message naming what was wrong; #13 wraps this in the §6 refusal taxonomy
- * and turns each throw into a classified `Failure` with user-facing copy. The
- * size guard, the `PK` signature check, and the eight failure codes arrive with
- * it. Until then a caller should assume `analyzeExport` can reject.
+ * `analyzeExport` never throws — every internal failure, from a bad file all
+ * the way down to an unreadable row, is caught and mapped to a `Failure`
+ * (§6). Checks run in the §6 order; the first that fires wins and later
+ * checks do not run.
  */
 import { unzip } from "fflate";
-import { isFollowersFile, isFollowingFile, isConnectionsFile } from "./paths";
+import {
+  isFollowersFile,
+  isFollowingFile,
+  isFollowersHtmlFile,
+  isFollowingHtmlFile,
+  isConnectionsFile,
+  isInConnectionsCategory,
+} from "./paths";
 import { indexRows, type HandleIndex } from "./rows";
 import { buildAnalysis, type Analysis } from "./sets";
+import {
+  exportTooLarge,
+  notAZip,
+  htmlExport,
+  categoryMissing,
+  followingListMissing,
+  followersListMissing,
+  fileUnreadable,
+  rowsUnreadable,
+  type Failure,
+} from "./failures";
 
 export type { Account, Analysis } from "./sets";
+export type { Failure, FailureCode } from "./failures";
+
+export type ParseOutcome =
+  { ok: true; result: Analysis } | { ok: false; failure: Failure };
+
+/** A product decision sized from measured data, not a platform limit (§5.4). */
+const SIZE_LIMIT_BYTES = 500_000_000;
 
 export interface MatchedEntries {
   /** Only the entries matching §4.2, inflated. */
@@ -32,8 +56,7 @@ export interface MatchedEntries {
  * data is touched — decompression sits inside the `if (filter(...))` branch —
  * so a rejected entry is never inflated and never copied (§5.2). That is also
  * the only place the full name list is visible without a second pass, so it is
- * recorded here as a side effect; #13's `CATEGORY_MISSING` and `HTML_EXPORT`
- * rules need it (§4.1).
+ * recorded here as a side effect for the §6 rules 3 and 4 below.
  */
 export function readMatchedEntries(bytes: Uint8Array): Promise<MatchedEntries> {
   const entryNames: string[] = [];
@@ -58,53 +81,125 @@ export function readMatchedEntries(bytes: Uint8Array): Promise<MatchedEntries> {
 /** Fatal, so a file that is not UTF-8 fails loudly rather than as mojibake. */
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
-function parseJson(name: string, bytes: Uint8Array): unknown {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+type Extracted =
+  { ok: true; value: unknown[] } | { ok: false; failure: Failure };
+
+type Decoded = { ok: true; value: unknown } | { ok: false; failure: Failure };
+
+/** §4.1 step 6: decode + parse. Any throw becomes `FILE_UNREADABLE`. */
+function decodeJson(name: string, bytes: Uint8Array): Decoded {
   try {
-    return JSON.parse(utf8.decode(bytes));
+    return { ok: true, value: JSON.parse(utf8.decode(bytes)) };
   } catch (cause) {
-    throw new Error(`${name} is not readable JSON`, { cause });
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    return { ok: false, failure: fileUnreadable(name, reason) };
   }
 }
 
 /** `followers_N.json` is a bare array (§4.3). */
-function followerRows(name: string, parsed: unknown): unknown[] {
+function followerRows(name: string, parsed: unknown): Extracted {
   if (!Array.isArray(parsed)) {
-    throw new Error(`${name} is not the expected array of follower entries`);
+    return {
+      ok: false,
+      failure: fileUnreadable(
+        name,
+        "not the expected array of follower entries",
+      ),
+    };
   }
-  return parsed;
+  return { ok: true, value: parsed };
 }
 
-/** `following.json` wraps its array in `relationships_following` (§4.3). */
-function followingRows(name: string, parsed: unknown): unknown[] {
+/**
+ * `following.json` wraps its array in `relationships_following` (§4.3). A
+ * bare array is accepted defensively — the export schema moved — but only
+ * when its elements still look like rows; a bare array of plain strings is
+ * a wrong shape, not a drifted one, and is refused rather than handed row by
+ * row to §4.3 extraction.
+ */
+function followingRows(name: string, parsed: unknown): Extracted {
   if (Array.isArray(parsed)) {
-    // Accepted defensively: a bare array here means the export shape moved.
+    if (parsed.length > 0 && !parsed.every(isRecord)) {
+      return {
+        ok: false,
+        failure: fileUnreadable(name, "not the expected array of row objects"),
+      };
+    }
     console.warn(
       `${name} is a bare array, not an object with relationships_following — ` +
         `the export schema may have drifted (§4.3)`,
     );
-    return parsed;
+    return { ok: true, value: parsed };
   }
-  if (typeof parsed === "object" && parsed !== null) {
-    const wrapped = (parsed as Record<string, unknown>)[
-      "relationships_following"
-    ];
-    if (Array.isArray(wrapped)) return wrapped;
+  if (isRecord(parsed) && Array.isArray(parsed["relationships_following"])) {
+    return { ok: true, value: parsed["relationships_following"] };
   }
-  throw new Error(`${name} has no relationships_following array`);
+  return {
+    ok: false,
+    failure: fileUnreadable(name, "has no relationships_following array"),
+  };
+}
+
+/**
+ * A best-effort row count for the `(N entries)` clause in the §6.1
+ * `*_LIST_MISSING` detail lines — `null` when the present file can't be
+ * parsed, so the detail just omits the clause rather than guessing.
+ */
+function countRowsSafely(
+  name: string,
+  bytes: Uint8Array,
+  extract: (name: string, parsed: unknown) => Extracted,
+): number | null {
+  const decoded = decodeJson(name, bytes);
+  if (!decoded.ok) return null;
+  const rows = extract(name, decoded.value);
+  return rows.ok ? rows.value.length : null;
 }
 
 /** Zero tolerance, by design: a skipped row quietly changes the answer (§4.1). */
-function rejectUnreadableRows(name: string, unreadable: number, total: number) {
-  if (unreadable > 0) {
-    throw new Error(
-      `${name}: ${unreadable} of ${total} rows had no title, value, or href`,
-    );
-  }
+function checkRows(
+  name: string,
+  unreadable: number,
+  total: number,
+): Failure | null {
+  return unreadable > 0 ? rowsUnreadable(name, unreadable, total) : null;
 }
 
-export async function analyzeExport(file: File): Promise<Analysis> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const { matched } = await readMatchedEntries(bytes);
+export async function analyzeExport(file: File): Promise<ParseOutcome> {
+  // 1. Size guard, checked before any bytes are read.
+  if (file.size > SIZE_LIMIT_BYTES) {
+    return { ok: false, failure: exportTooLarge(file.size) };
+  }
+
+  // 2. Read. Any rejection maps to EXPORT_TOO_LARGE without inspecting the
+  // error — the rejection value is engine-specific (§5.4): Chrome rejects
+  // with a `NotReadableError` `DOMException`, not a `RangeError`.
+  let buffer: ArrayBuffer;
+  try {
+    buffer = await file.arrayBuffer();
+  } catch {
+    return { ok: false, failure: exportTooLarge(file.size) };
+  }
+  const bytes = new Uint8Array(buffer);
+
+  // 3. Signature.
+  if (bytes.length < 2 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+    return { ok: false, failure: notAZip(file.name, file.size) };
+  }
+
+  // 4. Entry list. A failure to read the archive structure (fflate error
+  // code 13, "invalid zip data") also means this isn't a real zip.
+  let entries: MatchedEntries;
+  try {
+    entries = await readMatchedEntries(bytes);
+  } catch {
+    return { ok: false, failure: notAZip(file.name, file.size) };
+  }
+  const { matched, entryNames } = entries;
 
   // Sorted, so `followers_1.json` is read before `followers_2.json` whatever
   // order the archive happens to list them in — which decides, for a handle in
@@ -113,36 +208,102 @@ export async function analyzeExport(file: File): Promise<Analysis> {
   const followersNames = names.filter(isFollowersFile);
   const followingNames = names.filter(isFollowingFile);
 
-  if (followingNames.length === 0) {
-    throw new Error("This export has no following.json");
-  }
-  if (followingNames.length > 1) {
-    throw new Error(
-      `This export has ${followingNames.length} following.json files`,
+  // 5. Classify what was found.
+  if (followersNames.length === 0 && followingNames.length === 0) {
+    const realEntries = entryNames.filter((name) => !name.endsWith("/"));
+
+    const htmlAtConnectionsPath = realEntries.find(
+      (name) => isFollowersHtmlFile(name) || isFollowingHtmlFile(name),
     );
-  }
-  if (followersNames.length === 0) {
-    throw new Error("This export has no followers_*.json");
+    if (htmlAtConnectionsPath) {
+      return { ok: false, failure: htmlExport(htmlAtConnectionsPath) };
+    }
+
+    const hasJson = realEntries.some((name) => /\.json$/i.test(name));
+    if (!hasJson) {
+      const firstHtml = realEntries.find((name) => /\.html$/i.test(name));
+      if (firstHtml) return { ok: false, failure: htmlExport(firstHtml) };
+    }
+
+    const hasCategory = realEntries.some((name) =>
+      isInConnectionsCategory(name),
+    );
+    if (!hasCategory) return { ok: false, failure: categoryMissing() };
   }
 
+  if (followersNames.length > 0 && followingNames.length === 0) {
+    let followersCount: number | null = 0;
+    for (const name of followersNames) {
+      const count = countRowsSafely(name, matched[name]!, followerRows);
+      if (count === null) {
+        followersCount = null;
+        break;
+      }
+      followersCount += count;
+    }
+    return {
+      ok: false,
+      failure: followingListMissing(followersNames, followersCount),
+    };
+  }
+
+  if (followingNames.length > 0 && followersNames.length === 0) {
+    const followingCount = countRowsSafely(
+      followingNames[0]!,
+      matched[followingNames[0]!]!,
+      followingRows,
+    );
+    return { ok: false, failure: followersListMissing(followingCount) };
+  }
+
+  if (followingNames.length > 1) {
+    return {
+      ok: false,
+      failure: fileUnreadable(
+        "following.json",
+        `matched ${followingNames.length} times`,
+      ),
+    };
+  }
+
+  // 6-7. Decode + parse, extract handles.
   const followers: HandleIndex = new Map();
   for (const name of followersNames) {
-    const rows = followerRows(name, parseJson(name, matched[name]!));
-    const { unreadable } = indexRows(rows, followers);
-    rejectUnreadableRows(name, unreadable, rows.length);
+    const decoded = decodeJson(name, matched[name]!);
+    if (!decoded.ok) return { ok: false, failure: decoded.failure };
+    const rows = followerRows(name, decoded.value);
+    if (!rows.ok) return { ok: false, failure: rows.failure };
+    const { unreadable } = indexRows(rows.value, followers);
+    const failure = checkRows(name, unreadable, rows.value.length);
+    if (failure) return { ok: false, failure };
   }
 
   const followingName = followingNames[0]!;
-  const rows = followingRows(
+  const decodedFollowing = decodeJson(followingName, matched[followingName]!);
+  if (!decodedFollowing.ok)
+    return { ok: false, failure: decodedFollowing.failure };
+  const followingRowsResult = followingRows(
     followingName,
-    parseJson(followingName, matched[followingName]!),
+    decodedFollowing.value,
   );
-  const { index: following, unreadable } = indexRows(rows);
-  rejectUnreadableRows(followingName, unreadable, rows.length);
+  if (!followingRowsResult.ok) {
+    return { ok: false, failure: followingRowsResult.failure };
+  }
+  const { index: following, unreadable } = indexRows(followingRowsResult.value);
+  const followingFailure = checkRows(
+    followingName,
+    unreadable,
+    followingRowsResult.value.length,
+  );
+  if (followingFailure) return { ok: false, failure: followingFailure };
 
-  return buildAnalysis({
-    following,
-    followers,
-    source: { fileName: file.name, byteSize: file.size },
-  });
+  // 8. Compute.
+  return {
+    ok: true,
+    result: buildAnalysis({
+      following,
+      followers,
+      source: { fileName: file.name, byteSize: file.size },
+    }),
+  };
 }

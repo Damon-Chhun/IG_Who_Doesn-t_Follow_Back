@@ -79,6 +79,67 @@ describe("App — tracer bullet (#11)", () => {
 });
 
 /**
+ * The §6 error taxonomy end to end (#13): the App wires `analyzeExport`'s
+ * `ParseOutcome` into the §7.5 refusal card, canonical copy included, and the
+ * card's guide link opens the same guide as the idle panel's.
+ */
+describe("App — refusal card (§6, §7.5, #13)", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", window.location.pathname);
+  });
+
+  it("renders the canonical §6.1 copy for a not-a-zip refusal", async () => {
+    render(<App />);
+    const input = screen.getByLabelText(/choose your export \.zip/i);
+    const notAZip = new File(["not a zip"], "notes.txt", {
+      type: "text/plain",
+    });
+
+    fireEvent.change(input, { target: { files: [notAZip] } });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", {
+          name: /this file isn.t a readable zip/i,
+        }),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByRole("link", { name: /see export instructions/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens the export guide from a refusal's 'See export instructions' link", async () => {
+    render(<App />);
+    const input = screen.getByLabelText(/choose your export \.zip/i);
+    // NOT_A_ZIP's showGuideLink is false (§6.1) — an oversize file is the
+    // simplest refusal whose card does show the guide link.
+    const oversizeFile = new File([new Uint8Array(2)], "full-export.zip", {
+      type: "application/zip",
+    });
+    Object.defineProperty(oversizeFile, "size", { value: 600_000_000 });
+
+    fireEvent.change(input, { target: { files: [oversizeFile] } });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("link", { name: /see export instructions/i }),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(
+      screen.getByRole("link", { name: /see export instructions/i }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /how to get the right export/i }),
+      ).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe("#how-to-export");
+  });
+});
+
+/**
  * The guide is a view flag plus a `#how-to-export` hash listener (§9.1, #12)
  * — these tests exercise that wiring at the `App` level rather than the
  * `Guide`/`GuidePanel` components in isolation.

@@ -15,6 +15,16 @@ export const FOLLOWERS_PATH =
 export const FOLLOWING_PATH =
   /^(?:[^/]+\/)?connections\/followers_and_following\/following\.json$/i;
 
+/** The same two paths with `.html` in place of `.json` — §6 rule 3(a). */
+export const FOLLOWERS_HTML_PATH =
+  /^(?:[^/]+\/)?connections\/followers_and_following\/followers(?:_\d+)?\.html$/i;
+export const FOLLOWING_HTML_PATH =
+  /^(?:[^/]+\/)?connections\/followers_and_following\/following\.html$/i;
+
+/** The category directory itself, any file within it — §6 rule 4. */
+const CONNECTIONS_CATEGORY_PATH =
+  /^(?:[^/]+\/)?connections\/followers_and_following\//i;
+
 /**
  * A zip written on macOS carries an `__MACOSX/` tree of resource forks that
  * mirrors the real paths. The optional wrapper component in the patterns above
@@ -30,7 +40,20 @@ export function isFollowingFile(name: string): boolean {
   return !RESOURCE_FORK.test(name) && FOLLOWING_PATH.test(name);
 }
 
+export function isFollowersHtmlFile(name: string): boolean {
+  return !RESOURCE_FORK.test(name) && FOLLOWERS_HTML_PATH.test(name);
+}
+
+export function isFollowingHtmlFile(name: string): boolean {
+  return !RESOURCE_FORK.test(name) && FOLLOWING_HTML_PATH.test(name);
+}
+
 /** The `unzip` filter predicate: true for the entries worth inflating (§5.2). */
 export function isConnectionsFile(name: string): boolean {
   return isFollowersFile(name) || isFollowingFile(name);
+}
+
+/** True for anything under the connections category directory (§6 rule 4). */
+export function isInConnectionsCategory(name: string): boolean {
+  return !RESOURCE_FORK.test(name) && CONNECTIONS_CATEGORY_PATH.test(name);
 }

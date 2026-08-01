@@ -50,11 +50,13 @@ describe("performance (§7.7, §10.3)", () => {
   it("parses and analyzes 7,500 accounts in under a second", async () => {
     const file = syntheticExport();
     const started = performance.now();
-    const result = await analyzeExport(file);
+    const outcome = await analyzeExport(file);
     const elapsed = performance.now() - started;
 
-    expect(result.counts.following).toBe(CEILING);
-    expect(result.counts.nonFollowers).toBe(CEILING / 2);
+    if (!outcome.ok)
+      throw new Error(`expected ok, got ${outcome.failure.code}`);
+    expect(outcome.result.counts.following).toBe(CEILING);
+    expect(outcome.result.counts.nonFollowers).toBe(CEILING / 2);
     expect(elapsed).toBeLessThan(1000);
   });
 });

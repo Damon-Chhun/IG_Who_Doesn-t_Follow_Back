@@ -6,40 +6,37 @@ import { Results } from "./ui/Results";
 import { Refusal } from "./ui/Refusal";
 import { GuidePanel } from "./guide/GuidePanel";
 import { Guide } from "./guide/Guide";
-import { analyzeExport, type Analysis } from "./parse/analyze";
+import { analyzeExport, type Analysis, type Failure } from "./parse/analyze";
 import styles from "./App.module.css";
 
 type AppState =
   | { status: "idle" }
   | { status: "working" }
   | { status: "results"; analysis: Analysis }
-  | { status: "refusal"; message: string };
+  | { status: "refusal"; failure: Failure };
 
 const IDLE: AppState = { status: "idle" };
 const GUIDE_HASH = "#how-to-export";
 
 /**
- * The tracer bullet (#11): the four mutually exclusive states of §7.2, wired
- * to `analyzeExport`. Nothing here reads or writes storage, and the parse
- * runs entirely in this tab, so §7.2's "reload starts over" and §9.4's
- * "zero network requests" both hold without extra code.
+ * The four mutually exclusive states of §7.2, wired to `analyzeExport`.
+ * `analyzeExport` never rejects (§4) — every failure arrives as `{ ok: false,
+ * failure }`, already classified per §6. Nothing here reads or writes
+ * storage, and the parse runs entirely in this tab, so §7.2's "reload starts
+ * over" and §9.4's "zero network requests" both hold without extra code.
  */
 export function App() {
   const [state, setState] = useState<AppState>(IDLE);
 
   const handleFile = useCallback((file: File) => {
     setState({ status: "working" });
-    analyzeExport(file).then(
-      (analysis) => setState({ status: "results", analysis }),
-      (error: unknown) =>
-        setState({
-          status: "refusal",
-          message:
-            error instanceof Error
-              ? error.message
-              : "Something went wrong reading that file.",
-        }),
-    );
+    analyzeExport(file).then((outcome) => {
+      setState(
+        outcome.ok
+          ? { status: "results", analysis: outcome.result }
+          : { status: "refusal", failure: outcome.failure },
+      );
+    });
   }, []);
 
   const reset = useCallback(() => setState(IDLE), []);
@@ -133,7 +130,7 @@ export function App() {
             <Results analysis={state.analysis} onReset={reset} />
           )}
           {state.status === "refusal" && (
-            <Refusal message={state.message} onReset={reset} />
+            <Refusal failure={state.failure} onReset={reset} />
           )}
         </>
       )}

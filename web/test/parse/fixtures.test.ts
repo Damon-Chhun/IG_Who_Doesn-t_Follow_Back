@@ -19,10 +19,12 @@ describe("the one committed fixture binary (§10.1)", () => {
   });
 
   it("parses to the same answer as the built fixture", async () => {
-    const result = await analyzeExport(
+    const outcome = await analyzeExport(
       new File([committed], "happy-path.zip", { type: "application/zip" }),
     );
-    expect(result.counts).toEqual({
+    if (!outcome.ok)
+      throw new Error(`expected ok, got ${outcome.failure.code}`);
+    expect(outcome.result.counts).toEqual({
       following: 415,
       followers: 112,
       nonFollowers: 312,
