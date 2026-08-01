@@ -20,6 +20,14 @@
   margin-right: 4px;
 }
 
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.action,
 .reset {
   padding: 8px 14px;
   border: 1px solid var(--line);
@@ -27,12 +35,123 @@
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
+  white-space: nowrap;
+  font: inherit;
 }
 
 .zeroNote {
   margin: 0 0 20px;
   color: var(--ink-2);
   font-size: 13px;
+}
+
+.fallback {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  margin: 0 0 20px;
+}
+
+.fallbackHint {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.fallbackText {
+  width: 100%;
+  min-height: 90px;
+  font: 13px/1.5 var(--font-mono);
+  padding: 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 22px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: 10px 0;
+  z-index: 20;
+}
+
+.search {
+  flex: 1 1 240px;
+  min-width: 200px;
+  position: relative;
+}
+
+.search::before {
+  content: "⌕";
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  font-size: 17px;
+}
+
+.searchInput {
+  width: 100%;
+  font: inherit;
+  padding: 10px 14px 10px 36px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.seg {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 3px;
+}
+
+.segButton {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.segButton[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 560;
+}
+
+@media (prefers-color-scheme: dark) {
+  .segButton[aria-pressed="true"] {
+    color: #10231d;
+  }
+}
+
+.noMatch {
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: center;
+  padding: 40px 0;
 }
 
 .grid {
