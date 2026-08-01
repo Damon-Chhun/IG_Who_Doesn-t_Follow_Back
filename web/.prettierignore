@@ -1,3 +1,7 @@
 dist
 coverage
 node_modules
+
+# Intentionally truncated mid-object to exercise FILE_UNREADABLE (§6 rule 7) —
+# not valid JSON, so Prettier can't parse it and shouldn't try to.
+test/fixtures/src/corrupt-json/connections/followers_and_following/following.json
