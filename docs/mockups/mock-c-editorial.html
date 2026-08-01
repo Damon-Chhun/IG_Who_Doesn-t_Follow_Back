@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C — Editorial</title>
+<style>
+  :root {
+    --paper: #f7f3ea;
+    --paper-2: #fffdf8;
+    --rule: #ddd5c4;
+    --ink: #1a1815;
+    --ink-2: #6a6355;
+    --ink-3: #9c9484;
+    --mark: #b0341f;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#14130f; --paper-2:#1b1a16; --rule:#33302a; --ink:#f0ece2; --ink-2:#a29b8c; --ink-3:#726c60; --mark:#e5765c; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  .chrome { position:sticky; top:0; z-index:60; display:flex; gap:8px; align-items:center; padding:8px 16px;
+    background:#1a1815; color:#fff; font-size:12px; }
+  .chrome b { font-weight:600; letter-spacing:.04em; text-transform:uppercase; opacity:.6; margin-right:6px; }
+  .chrome button { font:inherit; padding:4px 10px; border-radius:999px; border:1px solid #45413a; background:transparent; color:#d4cfc4; cursor:pointer; }
+  .chrome button[aria-pressed="true"] { background:#fff; color:#1a1815; border-color:#fff; }
+
+  .page { max-width: 940px; margin:0 auto; padding: 56px 28px 90px; }
+
+  /* idle */
+  .hero h1 { font-family:var(--serif); font-weight:400; font-size: clamp(34px, 6vw, 56px); line-height:1.06;
+    letter-spacing:-.015em; margin:0 0 16px; max-width:14ch; }
+  .hero h1 em { font-style:italic; color:var(--mark); }
+  .hero .lede { font-family:var(--serif); font-size:19px; line-height:1.55; color:var(--ink-2); max-width:52ch; margin:0 0 34px; }
+  .rulebar { border-top:1px solid var(--ink); margin: 0 0 30px; }
+  .cta { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .btn { font-family:var(--sans); font-size:15px; font-weight:500; padding:13px 26px; border-radius:2px; cursor:pointer;
+    background:var(--ink); color:var(--paper); border:1px solid var(--ink); }
+  .btn.ghost { background:transparent; color:var(--ink); }
+  .cta .drophint { font-size:13.5px; color:var(--ink-3); }
+  .assurances { margin-top:46px; display:grid; grid-template-columns:repeat(3,1fr); gap:0; border-top:1px solid var(--rule); }
+  @media (max-width:700px){ .assurances{ grid-template-columns:1fr; } }
+  .assurances div { padding:18px 22px 18px 0; border-right:1px solid var(--rule); }
+  .assurances div:last-child { border-right:0; }
+  .assurances b { display:block; font-family:var(--serif); font-size:15.5px; font-weight:600; margin-bottom:4px; }
+  .assurances p { margin:0; font-size:13px; color:var(--ink-2); line-height:1.5; }
+
+  details.howto { margin-top:40px; border-top:1px solid var(--rule); padding-top:18px; }
+  details.howto summary { cursor:pointer; font-family:var(--serif); font-size:18px; }
+  details.howto summary::marker { color:var(--ink-3); }
+  .howto-body { display:grid; grid-template-columns:1fr 1fr; gap:0 40px; margin-top:18px; }
+  @media (max-width:700px){ .howto-body{ grid-template-columns:1fr; } }
+  .howto-body ol { margin:0; padding-left:1.2em; font-size:14px; color:var(--ink-2); line-height:1.65; }
+  .howto-body ol strong { color:var(--ink); font-weight:600; }
+  .howto-body aside { font-size:13px; color:var(--ink-2); border-left:2px solid var(--mark); padding-left:16px; align-self:start; }
+  .howto-body aside b { color:var(--ink); }
+
+  /* results */
+  .kicker { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:12px; }
+  .headline { font-family:var(--serif); font-weight:400; font-size:clamp(30px,5vw,46px); line-height:1.1; margin:0 0 8px; letter-spacing:-.015em; }
+  .headline .num { font-weight:600; }
+  .deck { font-family:var(--serif); font-size:17px; color:var(--ink-2); margin:0 0 26px; }
+  .bar { display:flex; align-items:center; gap:22px; padding:11px 0; border-top:1px solid var(--ink); border-bottom:1px solid var(--rule);
+    position:sticky; top:37px; background:var(--paper); z-index:30; flex-wrap:wrap; }
+  .switch { display:flex; gap:20px; font-size:13.5px; }
+  .switch button { font:inherit; background:none; border:0; padding:0 0 3px; cursor:pointer; color:var(--ink-3); border-bottom:2px solid transparent; }
+  .switch button[aria-pressed="true"] { color:var(--ink); border-bottom-color:var(--mark); font-weight:600; }
+  .bar input { flex:1; min-width:150px; font:inherit; font-size:13.5px; padding:6px 2px; border:0; border-bottom:1px solid var(--rule);
+    background:transparent; color:var(--ink); }
+  .bar input:focus { outline:none; border-bottom-color:var(--ink); }
+  .bar .act { font-size:13px; color:var(--ink-2); background:none; border:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+
+  .names { columns: 4 190px; column-gap: 30px; margin-top:22px; }
+  .name { break-inside:avoid; display:flex; align-items:baseline; gap:8px; padding:5px 0; text-decoration:none; color:inherit;
+    border-bottom:1px solid transparent; }
+  .name:hover { border-bottom-color:var(--rule); }
+  .name .n { font-family:var(--serif); font-size:11px; color:var(--ink-3); width:26px; flex:none; text-align:right; font-variant-numeric:tabular-nums; }
+  .name .u { font-family:var(--serif); font-size:16.5px; line-height:1.3; letter-spacing:-.005em; }
+  .name:hover .u { color:var(--mark); }
+  .tail { margin-top:34px; padding-top:14px; border-top:1px solid var(--rule); font-size:12.5px; color:var(--ink-3); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+  /* error */
+  .err { max-width:620px; margin:70px auto 0; }
+  .err .kicker { color:var(--mark); }
+  .err h2 { font-family:var(--serif); font-weight:400; font-size:34px; line-height:1.15; margin:0 0 14px; letter-spacing:-.015em; }
+  .err p { font-family:var(--serif); font-size:17px; line-height:1.6; color:var(--ink-2); margin:0 0 18px; }
+  .err .fix { border-top:1px solid var(--ink); border-bottom:1px solid var(--rule); padding:16px 0; font-size:14.5px; margin-bottom:24px; }
+  .err .fix b { font-weight:600; }
+  .err .acts { display:flex; gap:14px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <b>Mockup C · editorial</b>
+  <button data-view="idle" aria-pressed="true">Idle</button>
+  <button data-view="results">Results</button>
+  <button data-view="error">Error</button>
+  <span style="margin-left:auto;opacity:.55">fabricated data · toggle your OS light/dark to see both themes</span>
+</div>
+
+<div class="page">
+  <!-- IDLE -->
+  <section id="idle">
+    <div class="hero">
+      <h1>Who doesn’t <em>follow you back</em></h1>
+      <p class="lede">Instagram won’t tell you. Your data export will. Drop the zip below and the answer is on screen in a second — computed entirely in this browser tab, with no account, no password, and no upload.</p>
+      <div class="rulebar"></div>
+      <div class="cta">
+        <button class="btn">Choose your export .zip</button>
+        <span class="drophint">or drag it anywhere onto this page</span>
+      </div>
+      <div class="assurances">
+        <div><b>Nothing leaves</b><p>There is no server. The file is read locally and discarded when you close the tab.</p></div>
+        <div><b>No login</b><p>You are never asked for your Instagram password, and this isn’t scraping.</p></div>
+        <div><b>No half-answers</b><p>If the export is incomplete, you get a plain explanation — never a wrong list.</p></div>
+      </div>
+      <details class="howto" open>
+        <summary>How to get the export from Instagram</summary>
+        <div class="howto-body">
+          <ol>
+            <li>Instagram app → <strong>Profile → ☰ → Accounts Center</strong></li>
+            <li><strong>Your information and permissions → Download your information</strong></li>
+            <li><strong>Download or transfer information</strong> → choose your account → <strong>Some of your information</strong></li>
+            <li>Under <em>Connections</em>, tick <strong>Followers and following</strong>. Leave every other box unticked.</li>
+            <li>Format <strong>JSON</strong> · Date range <strong>All time</strong> · then <strong>Create files</strong></li>
+            <li>Download the zip from the email Instagram sends, and bring it back here.</li>
+          </ol>
+          <aside><b>Why only that one box?</b> The connections-only export is about 150 KB and usually ready within minutes. A full export bundles every photo and video you’ve ever posted — gigabytes, days of waiting, and this app won’t accept it.</aside>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="kicker">Result · instagram-…uDlsxn5x.zip</div>
+    <h1 class="headline"><span class="num" id="hero">312</span> of the 415 accounts you follow don’t follow you back.</h1>
+    <p class="deck">15 people follow you. 103 of them are mutual.</p>
+    <div class="bar">
+      <div class="switch">
+        <button aria-pressed="true" data-mode="non">Doesn’t follow back</button>
+        <button aria-pressed="false" data-mode="fans">Fans</button>
+      </div>
+      <input id="q" placeholder="Find a username…">
+      <button class="act">Copy</button>
+      <button class="act">Download .csv</button>
+    </div>
+    <div class="names" id="names"></div>
+    <div class="tail"><span id="shown">312 accounts, alphabetical</span><span>Read locally · nothing was uploaded</span></div>
+  </section>
+
+  <!-- ERROR -->
+  <section id="error" class="hidden">
+    <div class="err">
+      <div class="kicker">Can’t answer from this file</div>
+      <h2>The export has your followers, but not the accounts you follow.</h2>
+      <p>Inside the zip there’s a <code>followers_1.json</code> with 15 entries, and no <code>following.json</code> at all. Comparing one list against nothing would say every account you follow ignores you — plausible, and false. So nothing is shown.</p>
+      <div class="fix"><b>To fix:</b> request the export again, and under <em>Connections</em> tick <b>Followers and following</b> — the combined option, not <em>Followers</em> alone. Format <b>JSON</b>.</div>
+      <div class="acts">
+        <button class="btn">Try another file</button>
+        <button class="btn ghost">Read the instructions</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const A=["pixel","urban","wander","quiet","neon","paper","salt","ember","north","feral","soft","glass","moss","tidal","velvet","iron","lunar","cedar","fog","amber","stray","plain","hollow","brass","dune","rust","pale","wild","slow","civic"];
+const B=["fox","atlas","study","diary","goods","club","lab","house","theory","press","archive","room","society","bureau","works","supply","co","kitchen","field","index"];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry(20260731);const names=[];const seen=new Set();
+while(names.length<340){let n=A[Math.floor(rnd()*A.length)]+(rnd()<.35?".":"")+B[Math.floor(rnd()*B.length)];
+  if(rnd()<.28)n+=Math.floor(rnd()*99); if(!seen.has(n)){seen.add(n);names.push(n);}}
+names.sort();
+const el=document.getElementById("names");
+function render(list){
+  el.innerHTML="";const f=document.createDocumentFragment();
+  list.forEach((u,i)=>{const a=document.createElement("a");a.className="name";a.href="#";
+    a.innerHTML=`<span class="n">${i+1}</span><span class="u">${u}</span>`;f.appendChild(a)});
+  el.appendChild(f);
+  document.getElementById("shown").textContent=`${list.length} accounts, alphabetical`;
+}
+let mode="non";const set=()=>mode==="fans"?names.slice(320,329):names.slice(0,312);
+render(set());
+document.getElementById("q").addEventListener("input",e=>{const v=e.target.value.toLowerCase();render(set().filter(n=>n.includes(v)))});
+document.querySelectorAll(".switch button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".switch button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  mode=b.dataset.mode;document.getElementById("hero").textContent=mode==="fans"?"9":"312";render(set())}));
+document.querySelectorAll(".chrome button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".chrome button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  ["idle","results","error"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==b.dataset.view))}));
+</script>
+</body>
+</html>

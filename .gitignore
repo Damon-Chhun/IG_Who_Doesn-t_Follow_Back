@@ -3,8 +3,5 @@ instagram-*.zip
 instagram-*/
 *-export.zip
 
-# Working docs — specs, agent conventions, ADRs
-docs/
-
-# Agent instructions — local only
-CLAUDE.md
+# Session handoffs — local working state, not for publication
+docs/handoffs/

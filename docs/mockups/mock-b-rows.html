@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B — Dense rows</title>
+<style>
+  :root {
+    --bg: #f4f4f2;
+    --panel: #ffffff;
+    --line: #e2e1dd;
+    --line-soft: #eeedea;
+    --ink: #14140f;
+    --ink-2: #64645c;
+    --ink-3: #97968d;
+    --accent: #1b48e0;
+    --accent-soft: #eaeeff;
+    --warn: #a4400f;
+    --warn-soft: #fdf0e7;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f100f; --panel: #17181a; --line: #2a2c2e; --line-soft: #202224;
+      --ink: #eef0ee; --ink-2: #9b9e9c; --ink-3: #6b6e6d;
+      --accent: #8aa6ff; --accent-soft: #1a2140; --warn: #f0a37a; --warn-soft: #2c1d14;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .chrome { position: sticky; top:0; z-index:60; display:flex; gap:8px; align-items:center; padding:8px 16px;
+    background:#14140f; color:#fff; font-size:12px; }
+  .chrome b { font-weight:600; letter-spacing:.04em; text-transform:uppercase; opacity:.6; margin-right:6px; }
+  .chrome button { font:inherit; padding:4px 10px; border-radius:999px; border:1px solid #43433c; background:transparent; color:#cfcfc8; cursor:pointer; }
+  .chrome button[aria-pressed="true"] { background:#fff; color:#14140f; border-color:#fff; }
+
+  .app { max-width: 1080px; margin: 0 auto; padding: 34px 20px 70px; }
+  .masthead { display:flex; align-items:baseline; gap:10px; margin-bottom: 22px; }
+  .masthead h1 { font-size:17px; font-weight:640; letter-spacing:-.01em; margin:0; }
+  .masthead .dot { color: var(--ink-3); }
+  .masthead .sub { color: var(--ink-2); font-size:13px; }
+
+  /* idle */
+  .panel { background: var(--panel); border:1px solid var(--line); border-radius:10px; }
+  .idle { display:grid; grid-template-columns: 1fr 340px; }
+  @media (max-width:820px){ .idle { grid-template-columns:1fr; } }
+  .idle .left { padding: 44px 36px; border-right:1px solid var(--line); }
+  @media (max-width:820px){ .idle .left { border-right:0; border-bottom:1px solid var(--line);} }
+  .idle .right { padding: 28px; background: linear-gradient(180deg, var(--line-soft), transparent 60%); }
+  .dropbox { border:1.5px dashed var(--line); border-radius:8px; padding:38px 24px; text-align:center; }
+  .dropbox h2 { margin:0 0 6px; font-size:16px; font-weight:600; }
+  .dropbox p { margin:0 0 20px; color:var(--ink-2); font-size:13px; }
+  .btn { font:inherit; font-size:13.5px; font-weight:560; padding:9px 16px; border-radius:7px; cursor:pointer;
+    background: var(--accent); color:#fff; border:1px solid transparent; }
+  @media (prefers-color-scheme: dark){ .btn { color:#0b1023; } }
+  .btn.ghost { background: var(--panel); color: var(--ink); border-color: var(--line); }
+  .btn.sm { padding:6px 11px; font-size:12.5px; }
+  .assure { display:flex; gap:14px; margin-top:26px; font-size:12.5px; color:var(--ink-2); }
+  .assure div { flex:1; padding-left:12px; border-left:2px solid var(--line); }
+  .assure b { display:block; color:var(--ink); font-weight:580; margin-bottom:2px; }
+
+  .right h3 { margin:0 0 3px; font-size:13px; font-weight:640; text-transform:uppercase; letter-spacing:.05em; }
+  .right .lede { margin:0 0 16px; font-size:12.5px; color:var(--ink-2); }
+  .steps { margin:0; padding:0; list-style:none; font-size:12.5px; }
+  .steps li { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:7px 0; border-top:1px solid var(--line); color:var(--ink-2); }
+  .steps li:first-child { border-top:0; }
+  .steps .n { font-family:var(--mono); font-size:11px; color:var(--ink-3); padding-top:1px; }
+  .steps strong { color:var(--ink); font-weight:580; }
+  .steps code { font-family:var(--mono); font-size:11.5px; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+  .tip { margin-top:14px; font-size:11.5px; color:var(--ink-3); }
+
+  /* results */
+  .statbar { display:flex; gap:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel); margin-bottom:14px; }
+  .stat { flex:1; padding:13px 16px; border-left:1px solid var(--line); }
+  .stat:first-child { border-left:0; }
+  .stat .k { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); }
+  .stat .v { font-size:22px; font-weight:640; letter-spacing:-.02em; font-variant-numeric: tabular-nums; }
+  .stat.hero .v { color: var(--accent); }
+
+  .toolbar { display:flex; gap:8px; align-items:center; padding:8px; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px 10px 0 0; border-bottom:0; position:sticky; top:37px; z-index:30; }
+  .toolbar input { flex:1; font:inherit; font-size:13px; padding:7px 11px; border-radius:6px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); min-width:120px; }
+  .toolbar input:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  .tabs { display:flex; gap:2px; }
+  .tabs button { font:inherit; font-size:13px; padding:7px 12px; border:1px solid transparent; border-radius:6px;
+    background:transparent; color:var(--ink-2); cursor:pointer; white-space:nowrap; }
+  .tabs button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); font-weight:580; }
+  .tabs .badge { font-family:var(--mono); font-size:11px; opacity:.7; margin-left:5px; }
+
+  .rows { background:var(--panel); border:1px solid var(--line); border-radius:0 0 10px 10px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:11px; padding:0 12px; height:44px; border-top:1px solid var(--line-soft);
+    text-decoration:none; color:inherit; }
+  .row:first-child { border-top:0; }
+  .row:hover { background: var(--line-soft); }
+  .row .idx { font-family:var(--mono); font-size:11px; color:var(--ink-3); width:30px; text-align:right; font-variant-numeric: tabular-nums; }
+  .av { width:26px; height:26px; border-radius:50%; flex:none; display:grid; place-items:center; font-size:11px; font-weight:640; }
+  .u { font-family:var(--mono); font-size:13px; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .spacer { flex:1; }
+  .row .open { font-size:11.5px; color:var(--ink-3); opacity:0; }
+  .row:hover .open { opacity:1; }
+  .footnote { margin-top:12px; font-size:12px; color:var(--ink-3); display:flex; justify-content:space-between; }
+
+  /* error */
+  .err { max-width:600px; margin:56px auto; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .err .bar { background:var(--warn-soft); color:var(--warn); padding:9px 18px; font-size:12px; font-weight:600;
+    letter-spacing:.04em; text-transform:uppercase; border-bottom:1px solid var(--line); }
+  .err .body { padding:22px 24px 24px; }
+  .err h2 { margin:0 0 8px; font-size:17px; font-weight:620; }
+  .err p { margin:0 0 16px; color:var(--ink-2); font-size:13.5px; }
+  .err table { width:100%; border-collapse:collapse; font-size:12.5px; font-family:var(--mono); margin-bottom:18px; }
+  .err td { padding:6px 0; border-top:1px solid var(--line-soft); }
+  .err td:last-child { text-align:right; }
+  .ok { color:#1c7a4a; } .no { color:var(--warn); }
+  @media (prefers-color-scheme: dark){ .ok { color:#6bcf9a; } }
+  .err .actions { display:flex; gap:8px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <b>Mockup B · dense rows</b>
+  <button data-view="idle" aria-pressed="true">Idle</button>
+  <button data-view="results">Results</button>
+  <button data-view="error">Error</button>
+  <span style="margin-left:auto;opacity:.55">fabricated data · toggle your OS light/dark to see both themes</span>
+</div>
+
+<div class="app">
+  <div class="masthead">
+    <h1>unfollowers</h1><span class="dot">/</span>
+    <span class="sub">reads your Instagram export locally</span>
+  </div>
+
+  <!-- IDLE -->
+  <section id="idle">
+    <div class="panel idle">
+      <div class="left">
+        <div class="dropbox">
+          <h2>Drop your export .zip here</h2>
+          <p>or <button class="btn sm" style="vertical-align:baseline">browse files</button></p>
+          <div style="font-size:12px;color:var(--ink-3);font-family:var(--mono)">instagram-you-2026-07-31-xxxxxx.zip</div>
+        </div>
+        <div class="assure">
+          <div><b>Nothing uploaded</b>Parsed in this tab. No server exists to send it to.</div>
+          <div><b>No login</b>Your password is never asked for, here or anywhere.</div>
+          <div><b>No storage</b>Close the tab and it's gone.</div>
+        </div>
+      </div>
+      <div class="right">
+        <h3>Getting the export</h3>
+        <p class="lede">Request the connections-only export — it's small and arrives fast.</p>
+        <ol class="steps">
+          <li><span class="n">01</span><span>Instagram app → <strong>Profile → ☰ → Accounts Center</strong></span></li>
+          <li><span class="n">02</span><span><strong>Your information and permissions → Download your information</strong></span></li>
+          <li><span class="n">03</span><span><strong>Download or transfer information</strong> → pick your account → <strong>Some of your information</strong></span></li>
+          <li><span class="n">04</span><span>Tick <strong>Followers and following</strong> under <em>Connections</em>. Nothing else.</span></li>
+          <li><span class="n">05</span><span>Format <strong>JSON</strong>, date range <strong>All time</strong> → <strong>Create files</strong></span></li>
+          <li><span class="n">06</span><span>Download the <code>.zip</code> when the email arrives</span></li>
+        </ol>
+        <p class="tip">Connections-only lands around 150 KB. A full export can be many gigabytes of photos and won't be accepted.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="statbar">
+      <div class="stat hero"><div class="k">Don't follow back</div><div class="v" id="hero">312</div></div>
+      <div class="stat"><div class="k">You follow</div><div class="v">415</div></div>
+      <div class="stat"><div class="k">Followers</div><div class="v">15</div></div>
+      <div class="stat"><div class="k">Mutual</div><div class="v">103</div></div>
+    </div>
+    <div class="toolbar">
+      <div class="tabs">
+        <button aria-pressed="true" data-mode="non">Don't follow back <span class="badge">312</span></button>
+        <button aria-pressed="false" data-mode="fans">Fans <span class="badge">9</span></button>
+      </div>
+      <input id="q" placeholder="Filter by username…">
+      <button class="btn ghost sm">Copy</button>
+      <button class="btn ghost sm">.csv</button>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="footnote"><span id="shown">Showing 312 accounts</span><span>Sorted A→Z · from instagram-…uDlsxn5x.zip</span></div>
+  </section>
+
+  <!-- ERROR -->
+  <section id="error" class="hidden">
+    <div class="err">
+      <div class="bar">Incomplete export — nothing shown</div>
+      <div class="body">
+        <h2>Your export is missing the “following” list</h2>
+        <p>Both lists are needed to answer the question. With only one, the result would look right and be wrong — so it isn't shown.</p>
+        <table>
+          <tr><td>connections/followers_and_following/followers_1.json</td><td class="ok">found · 15</td></tr>
+          <tr><td>connections/followers_and_following/following.json</td><td class="no">missing</td></tr>
+        </table>
+        <p><strong>Fix:</strong> request the export again with <strong>Followers and following</strong> ticked under <em>Connections</em>, format <strong>JSON</strong>.</p>
+        <div class="actions">
+          <button class="btn">Try another file</button>
+          <button class="btn ghost">Export instructions</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const A=["pixel","urban","wander","quiet","neon","paper","salt","ember","north","feral","soft","glass","moss","tidal","velvet","iron","lunar","cedar","fog","amber","stray","plain","hollow","brass","dune","rust","pale","wild","slow","civic"];
+const B=["fox","atlas","study","diary","goods","club","lab","house","theory","press","archive","room","society","bureau","works","supply","co","kitchen","field","index"];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry(20260731);const names=[];const seen=new Set();
+while(names.length<340){let n=A[Math.floor(rnd()*A.length)]+(rnd()<.35?".":"")+B[Math.floor(rnd()*B.length)];
+  if(rnd()<.28)n+=Math.floor(rnd()*99); if(!seen.has(n)){seen.add(n);names.push(n);}}
+names.sort();
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function tile(u){const h=hash(u)%360,d=matchMedia("(prefers-color-scheme: dark)").matches;
+  return {bg:`hsl(${h} ${d?36:70}% ${d?26:88}%)`,fg:`hsl(${h} ${d?68:58}% ${d?78:26}%)`}}
+const rowsEl=document.getElementById("rows");
+function render(list){
+  rowsEl.innerHTML="";const f=document.createDocumentFragment();
+  list.forEach((u,i)=>{const c=tile(u);const a=document.createElement("a");a.className="row";a.href="#";
+    a.innerHTML=`<span class="idx">${i+1}</span><span class="av" style="background:${c.bg};color:${c.fg}">${u[0].toUpperCase()}</span>
+      <span class="u">${u}</span><span class="spacer"></span><span class="open">instagram.com/${u} ↗</span>`;
+    f.appendChild(a)});
+  rowsEl.appendChild(f);
+  document.getElementById("shown").textContent=`Showing ${list.length} accounts`;
+}
+let mode="non";
+const set=()=>mode==="fans"?names.slice(320,329):names.slice(0,312);
+render(set());
+document.getElementById("q").addEventListener("input",e=>{
+  const v=e.target.value.toLowerCase();render(set().filter(n=>n.includes(v)))});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  mode=b.dataset.mode;document.getElementById("hero").textContent=mode==="fans"?"9":"312";render(set())}));
+document.querySelectorAll(".chrome button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".chrome button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  ["idle","results","error"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==b.dataset.view))}));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>render(set()));
+</script>
+</body>
+</html>

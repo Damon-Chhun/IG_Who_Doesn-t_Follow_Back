@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A — Card grid</title>
+<style>
+  :root {
+    --bg: #fbfbfa;
+    --surface: #ffffff;
+    --line: #e7e5e0;
+    --ink: #171614;
+    --ink-2: #6d6a63;
+    --ink-3: #9b978e;
+    --accent: #2f5d50;
+    --accent-soft: #e8f0ed;
+    --danger: #8a3324;
+    --danger-soft: #fbeae6;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(23,22,20,.05), 0 6px 20px -12px rgba(23,22,20,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131311;
+      --surface: #1c1c19;
+      --line: #302f2b;
+      --ink: #f2f0ec;
+      --ink-2: #a5a29a;
+      --ink-3: #75726b;
+      --accent: #7fc5ae;
+      --accent-soft: #1f2f2a;
+      --danger: #e8907c;
+      --danger-soft: #2e1e1a;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.8);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* mockup-only chrome */
+  .chrome { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center;
+    padding: 8px 16px; background: #171614; color: #fff; font-size: 12px; }
+  .chrome b { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .6; margin-right: 6px; }
+  .chrome button { font: inherit; padding: 4px 10px; border-radius: 999px; border: 1px solid #46443f;
+    background: transparent; color: #cfcdc7; cursor: pointer; }
+  .chrome button[aria-pressed="true"] { background: #fff; color: #171614; border-color: #fff; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 30px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 6px; font-weight: 640; }
+  .sub { color: var(--ink-2); margin: 0; }
+
+  /* ---------- idle ---------- */
+  .idle-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; margin-top: 32px; align-items: start; }
+  @media (max-width: 860px) { .idle-grid { grid-template-columns: 1fr; } }
+  .drop {
+    background: var(--surface); border: 1.5px dashed var(--line); border-radius: 20px;
+    padding: 52px 32px; text-align: center; box-shadow: var(--shadow);
+  }
+  .drop .zipglyph { width: 60px; height: 60px; margin: 0 auto 18px; border-radius: 16px;
+    background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 26px; }
+  .drop h2 { margin: 0 0 6px; font-size: 19px; font-weight: 620; }
+  .drop p { margin: 0 0 22px; color: var(--ink-2); font-size: 14px; }
+  .btn {
+    font: inherit; font-weight: 560; padding: 11px 20px; border-radius: 10px; cursor: pointer;
+    background: var(--accent); color: #fff; border: 1px solid transparent;
+  }
+  @media (prefers-color-scheme: dark) { .btn { color: #10231d; } }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .privacy { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line);
+    color: var(--ink-2); font-size: 13px; display: flex; gap: 8px; justify-content: center; align-items: center; }
+  .privacy b { color: var(--ink); font-weight: 580; }
+
+  .howto { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px 26px 22px; }
+  .howto h3 { margin: 0 0 4px; font-size: 15px; font-weight: 620; }
+  .howto .lede { margin: 0 0 18px; color: var(--ink-2); font-size: 13.5px; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 16px 34px; font-size: 13.5px; color: var(--ink-2); }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: -1px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 660;
+    display: grid; place-items: center;
+  }
+  ol.steps li strong { color: var(--ink); font-weight: 580; }
+  ol.steps code { background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+    padding: 1px 5px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .howto .note { font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 14px; margin: 4px 0 0; }
+
+  /* ---------- results ---------- */
+  .resulthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .bigcount { font-size: 46px; font-weight: 660; letter-spacing: -.03em; line-height: 1; }
+  .bigcount span { color: var(--ink-3); font-size: 17px; font-weight: 500; letter-spacing: 0; margin-left: 10px; }
+  .controls { display: flex; gap: 10px; align-items: center; margin: 26px 0 22px; flex-wrap: wrap;
+    position: sticky; top: 37px; background: var(--bg); padding: 10px 0; z-index: 20; }
+  .search { flex: 1 1 240px; min-width: 200px; position: relative; }
+  .search input {
+    width: 100%; font: inherit; padding: 10px 14px 10px 36px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .search::before { content: "⌕"; position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-3); font-size: 17px; }
+  .seg { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { font: inherit; font-size: 13.5px; padding: 7px 14px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 560; }
+  @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #10231d; } }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); }
+  .card {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    text-decoration: none; color: inherit; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .card:hover { transform: translateY(-1px); box-shadow: var(--shadow); border-color: var(--ink-3); }
+  .av { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center;
+    font-weight: 640; font-size: 15px; letter-spacing: -.02em; }
+  .who { min-width: 0; }
+  .u { font-weight: 545; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m { font-size: 12px; color: var(--ink-3); }
+  .card .go { margin-left: auto; color: var(--ink-3); opacity: 0; font-size: 13px; }
+  .card:hover .go { opacity: 1; }
+
+  /* ---------- error ---------- */
+  .err { max-width: 620px; margin: 60px auto; background: var(--surface); border: 1px solid var(--line);
+    border-left: 3px solid var(--danger); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+  .err .tag { display: inline-block; font-size: 11.5px; font-weight: 620; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--danger); background: var(--danger-soft); padding: 4px 9px; border-radius: 6px; }
+  .err h2 { margin: 14px 0 8px; font-size: 20px; font-weight: 620; }
+  .err p { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; }
+  .err .fix { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 13.5px; }
+  .err .fix b { font-weight: 600; }
+  .err .actions { display: flex; gap: 10px; margin-top: 20px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <b>Mockup A · card grid</b>
+  <button data-view="idle" aria-pressed="true">Idle</button>
+  <button data-view="results">Results</button>
+  <button data-view="error">Error</button>
+  <span style="margin-left:auto;opacity:.55">fabricated data · toggle your OS light/dark to see both themes</span>
+</div>
+
+<div class="wrap">
+  <!-- IDLE -->
+  <section id="idle">
+    <h1>Who doesn’t follow you back</h1>
+    <p class="sub">Drop in your Instagram data export. Everything happens in this tab — nothing is uploaded.</p>
+    <div class="idle-grid">
+      <div class="drop">
+        <div class="zipglyph">🗂</div>
+        <h2>Choose your export .zip</h2>
+        <p>Or drag it anywhere on this page</p>
+        <button class="btn">Browse files</button>
+        <div class="privacy">🔒 <span><b>No upload, no login.</b> The file is read in your browser and never leaves this device.</span></div>
+      </div>
+
+      <div class="howto">
+        <h3>Don’t have the export yet?</h3>
+        <p class="lede">Ask Instagram for the small one — it arrives in minutes instead of days.</p>
+        <ol class="steps">
+          <li>In the Instagram app: <strong>Profile → ☰ → Accounts Center → Your information and permissions → Download your information</strong></li>
+          <li>Choose <strong>Download or transfer information</strong> → your account → <strong>Some of your information</strong></li>
+          <li>Under <em>Connections</em>, tick <strong>Followers and following</strong> only. Leave everything else unticked.</li>
+          <li>Set <strong>Format: JSON</strong>, Date range <strong>All time</strong>, Media quality doesn’t matter</li>
+          <li>Submit, then download the <code>.zip</code> from the email or the Download your information page</li>
+        </ol>
+        <p class="note">Picking only <em>Followers and following</em> keeps the file tiny — around 150 KB instead of several gigabytes. Full exports with photos and videos won’t be accepted.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="resulthead">
+      <div>
+        <div class="bigcount" id="count">312 <span>of 415 you follow don’t follow you back</span></div>
+      </div>
+      <button class="btn ghost" id="copybtn">⧉ Copy list</button>
+    </div>
+    <div class="controls">
+      <div class="search"><input id="q" placeholder="Search 312 accounts"></div>
+      <div class="seg">
+        <button aria-pressed="true" data-mode="nonfollowers">Doesn’t follow back</button>
+        <button aria-pressed="false" data-mode="fans">Fans</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ERROR -->
+  <section id="error" class="hidden">
+    <div class="err">
+      <span class="tag">Incomplete export</span>
+      <h2>This export has your followers, but not who you follow</h2>
+      <p>The archive contains <code>followers_1.json</code> but no <code>following.json</code>. Without both lists, any answer would be wrong — so nothing is shown.</p>
+      <div class="fix">
+        <b>To fix:</b> request the export again and make sure <b>Followers and following</b> is ticked under <em>Connections</em> — not just <em>Followers</em>. Format must be <b>JSON</b>.
+      </div>
+      <div class="actions">
+        <button class="btn">Choose a different file</button>
+        <button class="btn ghost">See export instructions</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const A=["pixel","urban","wander","quiet","neon","paper","salt","ember","north","feral","soft","glass","moss","tidal","velvet","iron","lunar","cedar","fog","amber","stray","plain","hollow","brass","dune","rust","pale","wild","slow","civic"];
+const B=["fox","atlas","study","diary","goods","club","lab","house","theory","press","archive","room","society","bureau","works","supply","co","kitchen","field","index"];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry(20260731);
+const names=[];const seen=new Set();
+while(names.length<340){
+  let n=A[Math.floor(rnd()*A.length)]+(rnd()<.35?".":"")+B[Math.floor(rnd()*B.length)];
+  if(rnd()<.28)n+=Math.floor(rnd()*99);
+  if(!seen.has(n)){seen.add(n);names.push(n);}
+}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function tile(u){
+  const h=hash(u)%360, dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  return {bg:`hsl(${h} ${dark?38:72}% ${dark?24:90}%)`, fg:`hsl(${h} ${dark?70:60}% ${dark?76:28}%)`};
+}
+const grid=document.getElementById("grid");
+function render(list){
+  grid.innerHTML="";
+  const f=document.createDocumentFragment();
+  for(const u of list){
+    const c=tile(u);
+    const a=document.createElement("a");
+    a.className="card"; a.href="#";
+    a.innerHTML=`<div class="av" style="background:${c.bg};color:${c.fg}">${u[0].toUpperCase()}</div>
+      <div class="who"><div class="u">${u}</div><div class="m">instagram.com/${u}</div></div><div class="go">↗</div>`;
+    f.appendChild(a);
+  }
+  grid.appendChild(f);
+}
+render(names.slice(0,312));
+document.getElementById("q").addEventListener("input",e=>{
+  const v=e.target.value.toLowerCase();
+  render(names.slice(0,312).filter(n=>n.includes(v)));
+});
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const fans=b.dataset.mode==="fans";
+  document.getElementById("count").innerHTML= fans
+    ? `9 <span>fans — they follow you, you don’t follow back</span>`
+    : `312 <span>of 415 you follow don’t follow you back</span>`;
+  render(fans?names.slice(320,329):names.slice(0,312));
+}));
+document.querySelectorAll(".chrome button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".chrome button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  ["idle","results","error"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==b.dataset.view));
+}));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>render(names.slice(0,312)));
+</script>
+</body>
+</html>
