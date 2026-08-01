@@ -4,7 +4,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "jsx": "react-jsx",
 
     "strict": true,
@@ -16,16 +16,16 @@
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
 
-    // The build scripts are plain ESM with JSDoc types, so `tsc` can follow the
-    // test's import of the no-network guard. Their own bodies are covered by
-    // tests rather than by `checkJs`, which would need `@types/node`.
+    // The build scripts are plain ESM annotated with JSDoc, and `checkJs` holds
+    // them to the same strictness as the app. `node:` imports and `process`
+    // need `@types/node`, which `test/tokens.test.ts` reads files with anyway.
     "allowJs": true,
-    "checkJs": false,
+    "checkJs": true,
 
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test", "vite.config.ts", "eslint.config.js"]
+  "include": ["src", "test", "scripts", "vite.config.ts", "eslint.config.js"]
 }

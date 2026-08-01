@@ -851,9 +851,9 @@ this allowlist:
 
 Each entry is a prefix running past its host into the path, so a lookalike host
 cannot ride in on one. Adding an entry means adding its reason here and in the
-guard. The guard is plain ESM with JSDoc types rather than TypeScript (§9.1), to
-avoid pulling in `@types/node` for one build script; its behaviour is pinned by
-`web/test/no-network-guard.test.ts` instead.
+guard. The guard is plain ESM annotated with JSDoc rather than a `.ts` file, but
+`checkJs` holds it to the same strictness as the app (§9.1), and
+`web/test/no-network-guard.test.ts` pins its behaviour.
 
 ---
 
